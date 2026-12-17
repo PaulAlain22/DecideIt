@@ -83,21 +83,24 @@ function App() {
   }
 
   const calculateResults = () => {
-    const allRated = currentDecision.options.every((_, optionIndex) =>
-      currentDecision.criteria.every(criterion =>
-        currentDecision.ratings[`${optionIndex}-${criterion.id}`] >= 1
-      )
+  const allRated = currentDecision.options.every((_, optionIndex) =>
+    currentDecision.criteria.every(criterion =>
+      Number(currentDecision.ratings[`${optionIndex}-${criterion.id}`]) >= 1
     )
+  )
 
-    if (!allRated) return
-
-    setDecisions(previous => [
-      currentDecision,
-      ...previous.filter(item => item.id !== currentDecision.id),
-    ])
-
-    setStep('results')
+  if (!allRated) {
+    alert('Please rate every option against every criterion before calculating results.')
+    return
   }
+
+  setDecisions(previous => [
+    currentDecision,
+    ...previous.filter(item => item.id !== currentDecision.id),
+  ])
+
+  setStep('results')
+}
 
   const getScore = (decision, optionIndex) => {
     return decision.criteria.reduce((total, criterion) => {
@@ -159,11 +162,33 @@ function App() {
       return { ...criterion, weight: newWeight }
     })
 
+
     return {
       ...previous,
       criteria: updatedCriteria,
     }
+    
   })
+}
+const saveUpdatedWeights = () => {
+  if (!currentDecision) return
+
+  const totalWeight = currentDecision.criteria.reduce(
+    (sum, criterion) => sum + Number(criterion.weight || 0),
+    0
+  )
+
+  if (totalWeight !== 100) {
+    alert('Your total weight must equal 100%.')
+    return
+  }
+
+  setDecisions(previous => [
+    currentDecision,
+    ...previous.filter(item => item.id !== currentDecision.id),
+  ])
+
+  alert('Your new priorities have been saved.')
 }
 
   const deleteDecision = id => {
